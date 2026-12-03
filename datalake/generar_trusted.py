@@ -1,6 +1,4 @@
-"""Genera la zona trusted de P1: JSON de raw -> Parquet, sin limpieza (eso es del Bloque 4).
-s3://datalake/raw/itaca/<tabla>/anyo=X/<tabla>_<fecha>.json  (la más reciente)
--> s3://datalake/trusted/itaca/<tabla>/anyo=X/<tabla>.parquet"""
+"""Convierte raw/itaca (JSON más reciente) a trusted/itaca en Parquet."""
 import io
 import json
 import os

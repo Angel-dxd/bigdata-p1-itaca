@@ -1,5 +1,4 @@
-"""Sube la zona raw de P1 (ITACA) al Data Lake: data/raw/<AAAA-AA>/<tabla>_<fecha>.json
--> s3://datalake/raw/itaca/<tabla>/anyo=<AAAA-AA>/<tabla>_<fecha>.json"""
+"""Sube data/raw de P1 a raw/itaca/<tabla>/anyo=<AAAA-AA>/ sin sobrescribir."""
 import os
 from pathlib import Path
 
