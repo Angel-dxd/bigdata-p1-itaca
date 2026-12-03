@@ -125,3 +125,39 @@ Parquet guarda los datos por columnas y comprimidos (snappy), y en JSON cada reg
 repite los nombres de todos los campos. La diferencia crece con el número de filas, por
 eso `calificaciones`, la tabla más grande, es la que más se reduce. Con las dos ingestas,
 raw ocupa 32 MiB en total.
+
+#### P8 — Lakehouse con Iceberg
+
+La tabla `calificaciones` de 2025-26 (zona trusted) se ha convertido en la tabla Iceberg
+`itaca.calificaciones` con `pyiceberg`: catálogo SQL en SQLite (`lakehouse/catalogo.db`, fuera
+de Git) y datos en `s3://datalake/lakehouse/`. Scripts en `lakehouse/`.
+
+**Historial de snapshots**
+
+| Snapshot | Operación |
+|---|---|
+| `415741144291632434` | Carga inicial: 25 944 registros (`crear_tabla.py`) |
+| `9128660291639675880` | Upsert, paso 1: borra la fila con la nota antigua |
+| `861328853292849891` | Upsert, paso 2: escribe la fila con la nota corregida |
+
+La corrección (alumno `867dc5ba44`, módulo `028100`, 1ª evaluación) pasa de **8.0 a 9.0**, y el
+time travel al snapshot inicial sigue devolviendo el 8.0:
+
+![Time travel antes/después](docs/img/p8_time_travel.png)
+
+Después se añadió la columna `revisada` (booleana) en 0,05 s sin reescribir los datos; los
+registros existentes la tienen a `null`.
+
+**Decisiones tomadas**
+
+- `Nota` pasa de texto a `double` al crear la tabla; el resto de columnas se mantiene como en trusted.
+- Clave del upsert: `Anyo`, `NIA`, `Curso`, `Modulo`, `Evaluacion`.
+
+**Reflexión: ¿y solo con Parquet?**
+
+Parquet es inmutable: para cambiar una nota habría que leer el fichero entero (25 944 filas),
+modificarlo y reescribirlo. La versión anterior se perdería, salvo que se guardaran copias a mano
+(`calificaciones_v1.parquet`, `_v2`…) y un registro propio de quién cambió qué y cuándo. Tampoco
+habría protección si dos procesos escriben a la vez, y añadir una columna obligaría a reescribir
+todos los ficheros. Iceberg resuelve las tres cosas con metadatos: cada cambio es un snapshot
+consultable, el upsert solo toca los ficheros afectados y el esquema evoluciona sin mover los datos.

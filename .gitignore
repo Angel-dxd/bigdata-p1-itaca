@@ -5,7 +5,7 @@ __pycache__/
 # Datos: nunca a Git (datos personales del alumnado)
 data/exportaciones/
 data/raw/
-
 # Ficheros de sistema / secretos
 .DS_Store
 .env
+lakehouse/catalogo.db
